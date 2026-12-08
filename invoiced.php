@@ -217,15 +217,22 @@ if (!empty($produits_commandes)) {
     error_log("Aucun produit commandé\n", 3, $logFile);
 }
 
-// Déterminer le type d'entité en fonction de la profession (Invoiced attend 'company' ou 'person')
-$type = ($_POST['profession'] === "2") ? "company" : "person";
-$paymentTerms = ($_POST['profession'] === "2") ? "NET 30" : "Due on Receipt";
+// Déterminer le type d'entité en fonction de la profession (Invoiced attend 'company' ou 'person').
+// Champ parfois absent (04/12/2026 : avertissement PHP → redirection cassée) : on déduit alors
+// « professionnel » d'une raison sociale ou d'un SIRET saisis.
+$profession = isset($_POST['profession']) && is_string($_POST['profession']) ? $_POST['profession'] : '';
+if ($profession !== '1' && $profession !== '2') {
+    $profession = (trim($raisonSociale) !== '' || $siret !== null) ? '2' : '1';
+}
+$estPro = $profession === '2';
+$type = $estPro ? "company" : "person";
+$paymentTerms = $estPro ? "NET 30" : "Due on Receipt";
 
 // Création du client
 try {
     // Préparer les données du client
     $customerData = [
-        'name' => ($_POST['profession'] === "2") ? (!empty($raisonSociale) ? $raisonSociale : $nom) : $nom,
+        'name' => $estPro ? (!empty($raisonSociale) ? $raisonSociale : $nom) : $nom,
         'email' => $email,
         'address1' => $adresse,
         'phone' => $telephone,
@@ -235,7 +242,7 @@ try {
     ];
 
     // Ajouter attention_to seulement pour les entreprises
-    if ($_POST['profession'] === "2") {
+    if ($estPro) {
         $customerData['attention_to'] = $nom; // Nom du contact pour les entreprises
         if ($siret !== null) {
             $customerData['metadata']['siret'] = $siret;
