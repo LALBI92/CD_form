@@ -42,8 +42,9 @@
 
 <form action="invoiced.php" method="POST" enctype="multipart/form-data" id="devisForm" novalidate>
     <?php
-    // Attribution : paramètres de campagne transmis avec la demande (non exploités par
-    // invoiced.php pour l'instant, visibles dans devis.log et le log de email.php)
+    // Attribution : paramètres de campagne transmis avec la demande. gclid/gbraid/wbraid et
+    // utm_campaign vont dans les métadonnées du devis puis dans l'affaire Pipedrive (invoiced.php
+    // relit aussi le cookie _gcl_aw quand le clic est arrivé par citydebarras.fr)
     foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'besoin'] as $trackingParam) {
         $trackingValue = isset($_GET[$trackingParam]) && is_string($_GET[$trackingParam]) ? substr($_GET[$trackingParam], 0, 200) : '';
         $trackingName = $trackingParam === 'besoin' ? 'landing_besoin' : $trackingParam;
