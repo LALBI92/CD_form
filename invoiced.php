@@ -54,6 +54,27 @@ $raisonSociale = $_POST['raison'] ?? '';
 $siret = (isset($_POST['siret']) && trim($_POST['siret']) !== '') ? trim($_POST['siret']) : null;
 $description = $_POST['description'] ?? '';
 
+// Attribution Google Ads : le clic arrive sur citydebarras.fr, le linker (_gl) recopie le
+// cookie _gcl_aw (« GCL.<horodatage>.<gclid> ») sur ce domaine. Le paramètre d'URL ne sert
+// que si l'annonce pointe directement ici. Stocké dans les métadonnées du devis Invoiced,
+// puis recopié dans l'affaire Pipedrive par InvoicedHandler (import des devis signés dans Ads).
+function lireClicAds(string $param, string $cookie): string
+{
+    $valeur = isset($_POST[$param]) && is_string($_POST[$param]) ? trim($_POST[$param]) : '';
+    if ($valeur === '' && isset($_COOKIE[$cookie]) && is_string($_COOKIE[$cookie])) {
+        $morceaux = explode('.', $_COOKIE[$cookie], 3);
+        $valeur = count($morceaux) === 3 ? $morceaux[2] : '';
+    }
+    return preg_match('/^[A-Za-z0-9_-]{10,200}$/', $valeur) ? $valeur : '';
+}
+
+$attributionAds = array_filter([
+    'gclid'  => lireClicAds('gclid', '_gcl_aw'),
+    'gbraid' => lireClicAds('gbraid', '_gcl_gb'),
+    'wbraid' => lireClicAds('wbraid', '_gcl_wb'),
+    'utm_campaign' => isset($_POST['utm_campaign']) && is_string($_POST['utm_campaign']) ? substr(trim($_POST['utm_campaign']), 0, 100) : '',
+]);
+
 // Récupérer le produit généré à partir du champ caché (hiddenProduitField)
 $produit_genere = $_POST['hiddenProduitField'] ?? 'non spécifié';
 
@@ -242,12 +263,16 @@ foreach ($produits_commandes as $produit) {
 }
 
 try {
-    $estimate = $invoiced->Estimate->create([
+    $estimateData = [
         'customer' => $customer->id,
         'items' => $items,
         'notes' => $description
-    ]);
-    error_log("Devis créé : ID {$estimate->id}\n", 3, $logFile);
+    ];
+    if (!empty($attributionAds)) {
+        $estimateData['metadata'] = $attributionAds;
+    }
+    $estimate = $invoiced->Estimate->create($estimateData);
+    error_log("Devis créé : ID {$estimate->id}" . (!empty($attributionAds) ? ' attribution ' . json_encode(array_keys($attributionAds)) : '') . "\n", 3, $logFile);
 } catch (Exception $e) {
     error_log("Erreur lors de la création du devis : " . $e->getMessage() . "\n", 3, $logFile);
     exit("Erreur lors de la création du devis.");

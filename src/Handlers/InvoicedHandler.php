@@ -16,6 +16,11 @@ class InvoicedHandler
     private ?string           $devisInvoicedFieldKey = null;
     private $siretFieldKey; // Clé du champ SIRET/SIREN
 
+    // Attribution Google Ads (métadonnées du devis → champs de l'affaire), pour l'import
+    // des devis signés dans Google Ads. Nom du champ Pipedrive => clé, remplie par initCustomFields.
+    private const CHAMPS_ATTRIBUTION = ['gclid', 'gbraid', 'wbraid', 'utm_campaign'];
+    private array $attributionFieldKeys = [];
+
     // Clé du champ 'Date du solde'
     private string $dateSoldeFieldKey = '58319154cbe240244c3907dc4476d04c653b75ac';
 
@@ -76,6 +81,9 @@ class InvoicedHandler
                     $this->devisInvoicedFieldKey = $field->key;
                     $this->logger->log('Champ Devis Invoiced trouvé', ['key' => $this->devisInvoicedFieldKey]);
                 }
+                if (in_array($field->name, self::CHAMPS_ATTRIBUTION, true)) {
+                    $this->attributionFieldKeys[$field->name] = $field->key;
+                }
             }
 
             // 2. Créer les champs s'ils n'existent pas
@@ -107,6 +115,17 @@ class InvoicedHandler
                 ]);
                 $this->categoriesFieldKey = $field->data->key;
                 $this->logger->log('Champ catégories créé', ['key' => $this->categoriesFieldKey]);
+            }
+
+            foreach (self::CHAMPS_ATTRIBUTION as $nom) {
+                if (!isset($this->attributionFieldKeys[$nom])) {
+                    $field = $this->callPipedriveApi('POST', '/dealFields', [
+                        'name' => $nom,
+                        'field_type' => 'varchar',
+                    ]);
+                    $this->attributionFieldKeys[$nom] = $field->data->key;
+                    $this->logger->log('Champ attribution créé', ['name' => $nom, 'key' => $field->data->key]);
+                }
             }
         } catch (\Exception $e) {
             $this->logger->logError('Erreur lors de l\'initialisation des champs personnalisés', $e);
@@ -710,6 +729,19 @@ class InvoicedHandler
                         ]);
                     }
                 }
+
+                // Affaire retrouvée (pas créée ici) : recopier l'attribution Ads si elle manque
+                if ($dealId && !empty($dealInfo->data)) {
+                    $manquants = array_filter(
+                        $this->attributionDealData($est),
+                        fn($v, $cle) => empty($dealInfo->data->{$cle}),
+                        ARRAY_FILTER_USE_BOTH
+                    );
+                    if ($manquants) {
+                        $this->callPipedriveApi('PUT', '/deals/' . $dealId, $manquants);
+                        $this->logger->log('Attribution Ads recopiée sur le deal existant', ['deal_id' => $dealId, 'champs' => count($manquants)]);
+                    }
+                }
                 break;
 
             /*────────────────────────────────────────────────────
@@ -949,6 +981,21 @@ class InvoicedHandler
         throw $lastException;
     }
 
+    /**
+     * Champs d'attribution Ads de l'affaire, lus dans les métadonnées du devis (posées par invoiced.php)
+     */
+    private function attributionDealData(array $est): array
+    {
+        $data = [];
+        foreach ($this->attributionFieldKeys as $nom => $cle) {
+            $valeur = $est['metadata'][$nom] ?? '';
+            if (is_string($valeur) && $valeur !== '') {
+                $data[$cle] = $valeur;
+            }
+        }
+        return $data;
+    }
+
     private function createDealFromEstimate(array $est, $orgId = null, $personId = null): object
     {
         // Si les IDs ne sont pas fournis, essayer de les récupérer depuis les métadonnées du client
@@ -993,6 +1040,12 @@ class InvoicedHandler
         $this->logger->log('ID numérique du devis ajouté au deal', [
             'estimate_id' => $est['id']
         ]);
+
+        $attribution = $this->attributionDealData($est);
+        if ($attribution) {
+            $dealData += $attribution;
+            $this->logger->log('Attribution Ads ajoutée au deal', ['estimate_id' => $est['id'], 'champs' => count($attribution)]);
+        }
 
         return $this->callPipedriveApi('POST', '/deals', $dealData);
     }
