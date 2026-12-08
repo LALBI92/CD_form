@@ -1,8 +1,6 @@
 <?php
 // Activer l'affichage des erreurs PHP
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+// Affichage des erreurs : réglé par invoiced.php (jamais affiché au visiteur, sinon la redirection casse)
 
 // Définir le chemin du fichier de log
 $logFile = __DIR__ . '/devis.log';
