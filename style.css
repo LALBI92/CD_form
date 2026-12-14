@@ -1288,3 +1288,44 @@ textarea[aria-invalid="true"] {
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+/* Cases à cocher des cartes produit (ex. « Vrac à estimer ») : la règle générale
+   input { width: 100% } les étirait sur toute la largeur et les sortait de la carte. */
+.benne input[type="checkbox"] {
+    width: auto;
+    padding: 0;
+    margin: 0 0 10px;
+    flex: none;
+    transform: scale(1.4);
+    cursor: pointer;
+}
+
+.benne input[type="checkbox"] + label {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+.benne input[type="checkbox"] + label img {
+    margin-left: 0;
+}
+
+/* Bouton « Vous avez besoin d'aide ? » sur mobile : il flottait en bas de l'écran, recouvrait
+   les boutons « Suivant » et « Envoyer ma demande de devis » et remontait avec le clavier.
+   Sur mobile, il reprend sa place dans la page, sous le formulaire. */
+@media (max-width: 768px) {
+    #helpButton {
+        position: static;
+        display: block;
+        width: fit-content;
+        margin: 10px auto 30px;
+    }
+    #helpButton:hover {
+        transform: none;
+    }
+    #helpFormContainer {
+        position: static;
+        width: auto;
+        margin: 0 15px 30px;
+    }
+}

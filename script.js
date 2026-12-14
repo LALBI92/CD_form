@@ -860,6 +860,18 @@ function buildRecap() {
         }
     });
 
+    // Cases cochées des cartes produit (ex. « Vrac à estimer »), sans quantité
+    var checkedBoxes = document.querySelectorAll('.benne input[type="checkbox"]:checked');
+    checkedBoxes.forEach(function(checkbox) {
+        hasProducts = true;
+        var benneEl = checkbox.closest('.benne');
+        var labelEl = benneEl.querySelector('label span') || benneEl.querySelector('label');
+        var productName = labelEl ? labelEl.textContent.trim() : checkbox.id;
+        var li = document.createElement('li');
+        li.innerHTML = '<span>' + escapeHtml(productName) + '</span>';
+        produitsList.appendChild(li);
+    });
+
     if (!hasProducts) {
         var li = document.createElement('li');
         li.textContent = 'Aucun produit sélectionné';
