@@ -651,6 +651,70 @@ function validateStep2() {
     return true;
 }
 
+// ======== COMPRESSION DES PHOTOS AVANT ENVOI ========
+// Une photo de téléphone pèse 3 à 8 Mo : en 4G, l'envoi prend 10 s ou plus. On la réduit dans le
+// navigateur (2000 px max, JPEG 82 %) dès qu'elle est choisie. PDF, Word et images que le navigateur
+// ne sait pas lire partent tels quels. En cas d'échec, on garde toujours le fichier d'origine.
+var compressionPhotos = Promise.resolve();
+var compressionEnCours = 0; // nombre de sélections de fichiers encore en traitement
+var PHOTO_COTE_MAX = 2000;
+var PHOTO_QUALITE = 0.82;
+var PHOTO_SEUIL = 500 * 1024; // en dessous de 500 Ko, on n'y touche pas
+
+function chargerImage(file) {
+    return new Promise(function (resolve, reject) {
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('image illisible')); };
+        img.src = url;
+    });
+}
+
+function compresserPhoto(file) {
+    if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) || file.size < PHOTO_SEUIL) {
+        return Promise.resolve(file);
+    }
+    return chargerImage(file).then(function (img) {
+        var ratio = Math.min(1, PHOTO_COTE_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.naturalWidth * ratio);
+        canvas.height = Math.round(img.naturalHeight * ratio);
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff'; // fond blanc pour les PNG transparents
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        return new Promise(function (resolve) {
+            canvas.toBlob(function (blob) {
+                if (!blob || blob.size >= file.size) return resolve(file);
+                var nom = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+                resolve(new File([blob], nom, { type: 'image/jpeg', lastModified: Date.now() }));
+            }, 'image/jpeg', PHOTO_QUALITE);
+        });
+    }).catch(function () { return file; });
+}
+
+(function () {
+    var input = document.getElementById('file-upload');
+    if (!input || typeof DataTransfer === 'undefined') return;
+    input.addEventListener('change', function () {
+        var originaux = Array.prototype.slice.call(input.files || []);
+        if (!originaux.length) return;
+        compressionEnCours++;
+        compressionPhotos = Promise.all(originaux.map(compresserPhoto)).then(function (fichiers) {
+            if (!fichiers.some(function (f, i) { return f !== originaux[i]; })) return;
+            try {
+                var dt = new DataTransfer();
+                fichiers.forEach(function (f) { dt.items.add(f); });
+                input.files = dt.files;
+                var avant = originaux.reduce(function (t, f) { return t + f.size; }, 0);
+                var apres = fichiers.reduce(function (t, f) { return t + f.size; }, 0);
+                console.log('Photos compressées : ' + Math.round(avant / 1024) + ' Ko -> ' + Math.round(apres / 1024) + ' Ko');
+            } catch (err) { /* navigateur ancien : on garde les fichiers d'origine */ }
+        }).then(function () { compressionEnCours--; }, function () { compressionEnCours--; });
+    });
+})();
+
 // Validation du formulaire avec protection anti-double soumission
 let isSubmitting = false;
 
@@ -682,6 +746,13 @@ document.getElementById("devisForm").addEventListener("submit", function(e) {
     }
     var overlay = document.getElementById('envoi-overlay');
     if (overlay) overlay.hidden = false;
+
+    // Photos encore en cours de compression : on attend la fin avant d'envoyer
+    var formulaire = this;
+    if (compressionEnCours > 0) {
+        e.preventDefault();
+        compressionPhotos.then(function () { formulaire.submit(); });
+    }
 
     console.log("Formulaire soumis - protection activée");
 
