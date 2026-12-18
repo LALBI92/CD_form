@@ -1365,7 +1365,7 @@ textarea[aria-invalid="true"] {
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.96);
 }
 
 #envoi-overlay[hidden] {
