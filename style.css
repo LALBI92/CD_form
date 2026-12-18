@@ -1329,3 +1329,82 @@ textarea[aria-invalid="true"] {
         margin: 0 15px 30px;
     }
 }
+
+/* ===== Animation pendant l'envoi du devis ===== */
+#submit-btn.is-loading,
+#submit-btn.is-loading:hover {
+    cursor: wait;
+    opacity: 0.85;
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-spinner,
+.envoi-spinner {
+    display: inline-block;
+    border-radius: 50%;
+    border-style: solid;
+    animation: envoi-rotation 0.8s linear infinite;
+}
+
+.btn-spinner {
+    width: 18px;
+    height: 18px;
+    border-width: 3px;
+    border-color: rgba(255, 255, 255, 0.4);
+    border-top-color: #fff;
+    margin-right: 10px;
+    vertical-align: -3px;
+}
+
+#envoi-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.85);
+}
+
+#envoi-overlay[hidden] {
+    display: none;
+}
+
+.envoi-box {
+    max-width: 360px;
+    text-align: center;
+    font-family: 'Inter', sans-serif;
+}
+
+.envoi-spinner {
+    width: 48px;
+    height: 48px;
+    border-width: 5px;
+    border-color: rgba(26, 115, 232, 0.2);
+    border-top-color: #1A73E8;
+}
+
+.envoi-titre {
+    margin: 16px 0 6px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #1A73E8;
+}
+
+.envoi-texte {
+    margin: 0;
+    color: #555;
+}
+
+@keyframes envoi-rotation {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-spinner,
+    .envoi-spinner {
+        animation-duration: 2s;
+    }
+}
