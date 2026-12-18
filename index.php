@@ -3547,6 +3547,13 @@
 
     <!-- Bouton Soumettre -->
     <button type="submit" id="submit-btn">Envoyer ma demande de devis</button>
+    <div id="envoi-overlay" role="status" aria-live="polite" hidden>
+        <div class="envoi-box">
+            <span class="envoi-spinner" aria-hidden="true"></span>
+            <p class="envoi-titre">Envoi de votre demande…</p>
+            <p class="envoi-texte">Merci de patienter, cela peut prendre quelques secondes si vous avez joint des photos.</p>
+        </div>
+    </div>
   </div>
 </form>
 
