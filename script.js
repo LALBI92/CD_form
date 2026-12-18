@@ -677,19 +677,28 @@ document.getElementById("devisForm").addEventListener("submit", function(e) {
     const submitLabel = submitButton ? submitButton.textContent : '';
     if (submitButton) {
         submitButton.disabled = true;
-        submitButton.textContent = "Envoi en cours...";
+        submitButton.classList.add('is-loading');
+        submitButton.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>Envoi en cours...';
     }
+    var overlay = document.getElementById('envoi-overlay');
+    if (overlay) overlay.hidden = false;
 
     console.log("Formulaire soumis - protection activée");
 
-    // Réactiver après 10 secondes (sécurité)
-    setTimeout(() => {
+    function resetEnvoi() {
         isSubmitting = false;
+        if (overlay) overlay.hidden = true;
         if (submitButton) {
             submitButton.disabled = false;
+            submitButton.classList.remove('is-loading');
             submitButton.textContent = submitLabel;
         }
-    }, 10000);
+    }
+
+    // Réactiver après 60 secondes (sécurité) : l'envoi de photos depuis un mobile peut dépasser 10 s
+    setTimeout(resetEnvoi, 60000);
+    // Retour arrière depuis la page de remerciement : la page revient du cache avec l'animation, on la remet à zéro
+    window.addEventListener('pageshow', function (ev) { if (ev.persisted) resetEnvoi(); }, { once: true });
 });
 
 
