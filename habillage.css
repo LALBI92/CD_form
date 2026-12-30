@@ -1,0 +1,159 @@
+/* Habillage 2027 du formulaire de devis : aucune fonction modifiée, à charger après style.css */
+@font-face{font-family:"Inter CD";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--n:#1b3b6b;--f:#122a4f;--v:#a1ce35;--vf:#4d7c0f;--p:#f1f7e2;--ink:#1d2c42;--l:#d5deea;--g:#53627a}
+*,*::before,*::after{box-sizing:border-box}
+body{font-family:"Inter CD",Inter,Arial,sans-serif;font-size:17px;color:var(--ink);background:#f6f8fb;margin:0;padding:72px 16px 60px}
+body :is(input,select,textarea,button){font-family:inherit!important}
+body :focus-visible{outline:3px solid #e8a400!important;outline-offset:2px}
+
+/* en-tête */
+#header{background:#fff;box-shadow:none;border-bottom:1px solid var(--l);backdrop-filter:none;width:100%}
+#header .container{height:72px;padding:0 20px;max-width:1080px;justify-content:space-between}
+#header .logo{max-height:56px}
+.note-avis{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);line-height:1.3}
+.note-avis b{color:#f0a400;letter-spacing:1px;font-size:17px}.note-avis strong{color:var(--n);font-size:18px}
+
+/* bandeau titre avec la mascotte */
+body>h2{margin:0 -16px;padding:44px max(20px,calc((100vw - 1040px)/2)) 92px;background:linear-gradient(120deg,var(--f),var(--n) 60%,#2456a3);color:#fff;text-align:left;font-size:clamp(26px,3.4vw,38px);font-weight:800;line-height:1.15;letter-spacing:-.02em;position:relative;overflow:hidden}
+body>h2::after{all:unset;content:"";position:absolute;right:max(24px,calc((100vw - 1000px)/2));top:18px;width:190px;height:260px;background:url(images/mascotte.png) center top/auto 250px no-repeat;pointer-events:none}
+@media(min-width:768px){body>h2{padding-right:max(260px,calc((100vw - 1040px)/2 + 260px))}}
+
+/* carte du formulaire + progression en deux temps */
+#devisForm{max-width:1040px;margin:-52px auto 0;padding:36px;border-radius:18px;box-shadow:0 14px 40px #0b1f3d1f;position:relative;background:#fff}
+#devisForm::before{content:"";display:block;height:6px;border-radius:6px;margin-bottom:26px;background:linear-gradient(90deg,var(--v) 0 calc(50% - 5px),#fff 0 calc(50% + 5px),#e4eaf2 0)}
+#devisForm:has(#step-1[style*="none"])::before{background:linear-gradient(90deg,var(--v) 0 calc(50% - 5px),#fff 0 calc(50% + 5px),var(--v) 0)}
+form div{margin-bottom:0}
+.form-step{animation-duration:.25s}
+#step-1>div{margin-bottom:22px}
+
+/* champs */
+label{font-size:16px;font-weight:700;color:var(--n);letter-spacing:0;margin:18px 0 8px;line-height:1.35}
+#step-1>div:first-child>label{font-size:20px;margin-top:0}
+#devisForm :is(input:not([type=checkbox]):not([type=hidden]),select,textarea),#helpForm :is(input,textarea){width:100%;min-height:54px;padding:12px 16px;font-size:17px;color:var(--ink);background-color:#fff;border:1.5px solid #8fa0b8;border-radius:12px}
+#devisForm select{appearance:none;-webkit-appearance:none;padding-right:46px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%231b3b6b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center}
+#devisForm :is(input,select,textarea):focus{border-color:var(--n);box-shadow:0 0 0 4px #1b3b6b1f}
+#devisForm input[readonly]:not(.quantity-selector input){background:#f6f8fb}
+::placeholder{color:#66758c;opacity:1}
+#devisForm #description{min-height:120px}
+.required{color:#c62828}.optional{color:var(--g)}
+.field-error{color:#b71c1c;font-size:15px;font-weight:600;margin:6px 0 0}
+
+/* tuiles de choix */
+.choices-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:10px}
+.choice,.type-tile{min-height:132px;padding:16px 12px;border:1.5px solid var(--l);border-radius:14px;background:#fff;color:var(--n);transition:border-color .15s,box-shadow .15s,transform .15s}
+.choice img{width:56px;height:52px;margin-bottom:10px}.choice:hover img,.benne:hover img,.choice.selected img{transform:none}
+.choice span,.type-tile span{font-size:16px;font-weight:600;color:var(--n)!important;line-height:1.3;display:block}
+.type-tiles{gap:14px}.type-tile i{color:var(--n);font-size:26px}
+.choice:hover,.type-tile:hover,.benne:hover{border-color:var(--vf);background:#fff;transform:none;box-shadow:0 6px 18px #0b1f3d17}
+.choice.selected,.type-tile.selected{border-color:var(--vf);background:var(--p);box-shadow:inset 0 0 0 1.5px var(--vf);animation:none}
+.choice.selected::after,.type-tile.selected::after{background:var(--vf);top:10px;right:10px;width:24px;height:24px}
+
+/* premier choix en tuiles (visiteur arrivé sans catégorie) */
+.type-tiles--recycle{grid-template-columns:repeat(4,1fr);margin-bottom:0}
+@media(max-width:767px){.type-tiles.type-tiles--recycle{grid-template-columns:1fr 1fr}}
+#step-1 [id$="_wrapper"],#volume-section{scroll-margin-top:90px}
+
+/* contenants : photo, nom, quantité */
+.benne{height:auto;min-height:0;padding:18px 14px 16px;border:1.5px solid var(--l);border-radius:14px;justify-content:space-between;gap:12px;cursor:default}
+.benne label{margin:0;font-size:16px;line-height:1.3;width:100%;text-align:center}
+.benne label span{font-size:16px;font-weight:600;color:var(--n);display:block}
+.benne img{width:100%;height:84px;margin:0 auto;object-fit:contain}
+.benne label img{display:block;margin:0 auto 12px}
+.info-button i{color:var(--n)}.info-button{min-width:40px;min-height:40px;top:2px;right:2px}
+
+/* quantité : un seul bloc, boutons de 44 px */
+.quantity-selector{margin:0!important;border:1.5px solid #8fa0b8;border-radius:12px;overflow:hidden;background:#fff;flex:none}
+.quantity-selector button{width:44px;height:44px;padding:0!important;border-radius:0;background:var(--p)!important;color:var(--n);font-size:22px;font-weight:700;line-height:1}
+.quantity-selector button:hover{background:var(--v)!important;box-shadow:none}
+#devisForm .quantity-selector input{width:46px!important;flex:none;min-height:44px!important;height:44px;padding:0!important;margin:0;border:0!important;border-radius:0;font-size:18px;font-weight:700;color:var(--n);appearance:textfield;-moz-appearance:textfield;box-shadow:none}
+.quantity-selector input::-webkit-inner-spin-button{display:none}
+.quantity-selector button:focus-visible{outline-offset:-3px}
+
+/* mobilier : une ligne par meuble */
+#step-1 h2{font-size:clamp(22px,2.6vw,28px);text-align:left;color:var(--n);font-weight:800;line-height:1.2;margin:8px 0 18px}#step-1 h2::after{display:none}
+.accordion{margin:0 0 24px}.accordion-item{border:1.5px solid var(--l);border-radius:14px;overflow:hidden}
+.accordion-header{background:#fff;color:var(--n);border-radius:0;padding:16px 20px;min-height:58px}
+.accordion-header:hover{transform:none;box-shadow:none;background:var(--p)}
+.accordion-header h3{margin:0;font-size:18px;font-weight:700}
+.accordion-icon{width:32px;height:32px;border-radius:50%;background:var(--p);display:grid;place-items:center;font-size:22px;line-height:1;flex:none}
+.accordion-body{background:#fff;border:0;border-top:1.5px solid var(--l);border-radius:0;padding:6px 20px}
+.accordion-body:not([style*="none"]){display:grid!important;grid-template-columns:1fr 1fr;gap:0 36px}
+.furniture-item{flex-direction:row;margin:0;padding:12px 0;gap:14px;border:0;border-bottom:1px solid #e4eaf2;border-radius:0;background:none}
+.furniture-item:hover{transform:none;box-shadow:none}
+.furniture-item span{text-align:left;font-size:16px;color:var(--ink);line-height:1.35}
+
+/* volume + camions */
+#total-volume{background:var(--p);border:0;border-radius:14px;padding:18px 22px;margin:0 0 20px}
+#total-volume h3{margin:0;font-size:18px;font-weight:600;color:var(--n)}
+#volume-result{color:var(--n);font-size:38px;font-weight:800;margin-left:6px}
+.camions{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin:0}
+.camion{width:auto;padding:18px;border:1.5px solid var(--l);border-radius:14px;box-shadow:none;text-align:left;font-size:15px}
+.camion:not([style*="none"]){display:flex!important;flex-direction:column}
+.camion img{height:120px;object-fit:contain}.camion h4{color:var(--n);font-size:20px;margin:12px 0 6px}
+.camion .fs-sm{font-size:15px;color:var(--g)}.camion .mb-36{margin:0 0 10px}.camion .fw-bold{color:var(--ink)}
+.camion .choisir-camion{margin-top:auto;width:100%}.camion .fs-sm:not(.mb-36){margin-bottom:16px}
+.camion:hover{transform:none;border-color:var(--vf);box-shadow:0 6px 18px #0b1f3d17}
+.camion.selected{transform:none;animation:none;border-width:1.5px;border-color:var(--vf);background:var(--p);box-shadow:inset 0 0 0 1.5px var(--vf)}
+
+/* boutons : vert du site, texte marine */
+#next-step,#submit-btn,#show-recap-btn,.choisir-camion,#helpForm button[type=submit]{background:var(--v)!important;color:var(--f)!important;border:0;border-radius:12px;font-weight:700!important;font-size:18px;letter-spacing:0;min-height:56px;padding:14px 24px;box-shadow:none;transition:transform .15s,box-shadow .15s}
+.choisir-camion{min-height:48px;font-size:16px;padding:10px 16px}
+:is(#next-step,#submit-btn,.choisir-camion,#helpForm button[type=submit]):hover{transform:translateY(-2px);box-shadow:0 8px 18px #0b1f3d33}
+#next-step{margin:10px 0 0 auto;width:min(100%,320px)}
+#previous-step,#recap-edit{background:#fff;border:1.5px solid var(--n);color:var(--n);border-radius:12px;font-size:16px;font-weight:700;min-height:46px}
+#previous-step{margin:0 0 8px;justify-self:start}
+#previous-step:hover,#recap-edit:hover{background:var(--p);color:var(--n);border-color:var(--n);transform:none}
+
+/* étape 2 : saisie à gauche, demande toujours visible à droite */
+#step-2>label:has(+br){font-weight:500;font-size:15px;color:var(--g)}#step-2>br{display:none}
+#file-upload{border-style:dashed!important;background:var(--p)!important;padding:14px!important;color:var(--g)!important}
+#file-upload::file-selector-button{font:inherit;font-size:15px;font-weight:700;color:var(--n);background:#fff;border:1.5px solid var(--n);border-radius:10px;padding:8px 14px;margin-right:12px;cursor:pointer}
+#recap-section{border:1.5px solid var(--l);border-radius:14px;margin-top:26px;background:#fff;animation:none}
+#recap-header{background:var(--n);padding:14px 20px}#recap-header h3{font-size:18px;font-weight:700}
+#recap-content{background:#fff;padding:20px}
+.recap-block{border-color:#e4eaf2}.recap-block h4{color:var(--vf);font-size:14px;letter-spacing:0;text-transform:none}
+.recap-block :is(p,div),#recap-produits-list li{font-size:16px;color:var(--ink);line-height:1.45}
+#recap-produits-list li{gap:14px;border-bottom:1px solid #e4eaf2}#recap-produits-list li .recap-qty{background:var(--p);color:var(--n);font-size:16px;flex:none}
+.recap-line{display:block}.recap-label{color:var(--g);font-weight:500}.recap-value{color:var(--ink);font-weight:600}
+#submit-btn{margin-top:22px}
+@media(min-width:900px){
+#step-2:not([style*="none"]){display:grid!important;grid-template-columns:minmax(0,1fr) 340px;column-gap:40px;align-items:start}
+#step-2>*{grid-column:1}#step-2>#recap-section{grid-column:2;grid-row:1/span 60;margin:0;position:sticky;top:92px}
+}
+
+@media(min-width:1340px){#helpButton{width:136px;border-radius:16px;text-align:center;line-height:1.3;padding:12px}#helpFormContainer{bottom:116px}}
+@media(min-width:769px) and (max-width:1339px){#helpButton{position:static;display:block;width:fit-content;margin:24px auto 30px}#helpFormContainer{position:static;margin:0 auto 30px}}
+/* aide, fenêtre d'information, envoi */
+#helpButton{z-index:900;background:#fff;color:var(--n);border:1.5px solid var(--n);box-shadow:0 6px 18px #0b1f3d22;font-size:16px;font-weight:700;padding:12px 20px}
+#helpButton:hover{background:var(--p);box-shadow:0 6px 18px #0b1f3d22}
+#helpFormContainer{width:360px;max-width:100%;border:1.5px solid var(--l);border-radius:16px;box-shadow:0 14px 40px #0b1f3d33;padding:22px}
+#helpForm{padding:0;box-shadow:none;border-radius:0}#helpForm p{margin:0;font-size:16px}
+.modal{background:#0b1f3dcc}.modal-content{border-radius:16px;padding:26px}.close-modal{color:var(--n);min-width:44px;min-height:44px}
+.envoi-titre{color:var(--n)}.envoi-spinner{border-color:var(--l);border-top-color:var(--vf)}.btn-spinner{border-color:#122a4f44;border-top-color:var(--f)}
+
+@media(max-width:767px){
+body{padding-top:64px}#header .container{height:64px;padding:0 16px}#header .logo{max-height:48px}
+.note-avis{font-size:13px;gap:6px}.note-avis b{font-size:13px;letter-spacing:0}.note-avis strong{font-size:16px}
+body>h2{padding:26px 124px 74px 20px;font-size:23px;text-wrap:balance}
+body>h2::after{right:8px;top:14px;width:110px;height:170px;background-size:auto 150px}
+#devisForm{padding:22px 16px;margin-top:-46px;border-radius:16px}#devisForm::before{margin-bottom:20px}
+.choices-grid:has(>.choice){grid-template-columns:repeat(3,1fr);gap:10px}
+.choice{min-height:104px;padding:12px 6px}.choice img{width:40px;height:38px;margin-bottom:8px}.choice span{font-size:14px}
+.choice.selected::after,.type-tile.selected::after{top:6px;right:6px;width:20px;height:20px}
+.choices-grid:has(>.benne){grid-template-columns:minmax(0,1fr);gap:10px}
+.benne .quantity-selector button{width:40px}#devisForm .benne .quantity-selector input{width:34px!important}
+.benne{flex-direction:row;align-items:center;padding:10px;gap:10px}
+.benne>img,.benne label img{width:52px;height:56px;flex:none;margin:0}
+.benne label,.benne input[type=checkbox]+label{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;text-align:left;flex:1;width:auto;min-width:0;padding-right:0}
+.benne{position:relative}.benne .info-button{position:static;order:2;min-width:28px;padding:0;margin:0 -6px}.benne .quantity-selector{order:3}
+.benne input[type=checkbox]{order:3;margin:0 12px}
+.type-tiles{gap:10px}.type-tile{min-height:104px;padding:12px 8px}.type-tile span{font-size:15px}
+.accordion-body:not([style*="none"]){grid-template-columns:1fr}.accordion-body{padding:4px 14px}.accordion-header{padding:12px 14px}
+.camions{grid-template-columns:1fr;gap:12px}.camion{padding:14px}
+.camion:not([style*="none"]){display:grid!important;grid-template-columns:104px 1fr;column-gap:14px;align-items:start}
+.camion img{grid-row:1/span 3;width:104px;height:80px}.camion h4{margin:0 0 4px;font-size:18px}
+.camion .choisir-camion{grid-column:1/-1;margin-top:4px}
+#next-step{width:100%}#helpButton{margin-top:22px}
+#helpFormContainer{margin:0 0 30px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}

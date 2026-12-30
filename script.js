@@ -840,10 +840,12 @@ document.getElementById("devisForm").addEventListener("submit", function(e) {
         });
 
     // Tuiles de sous-type à la place des listes déroulantes (DEEE, benne)
-    Object.keys(TYPE_TILES).forEach(buildTypeTiles);
+    Object.keys(TYPE_TILES).filter(function (id) { return id !== 'je_recycle'; }).forEach(buildTypeTiles);
 
     // Pré-sélection depuis l'URL (?besoin=...), une fois tous les écouteurs posés
     applyUrlPreselection();
+    // Arrivée sans catégorie : les 8 choix en tuiles. Sinon la liste reste compacte.
+    if (!document.getElementById('je_recycle').value) buildTypeTiles('je_recycle');
     trackDevis('devis_view', { besoin: devisBesoin || '(aucun)' });
     });
 
@@ -991,6 +993,11 @@ function escapeHtml(text) {
 // Un clic sur une tuile positionne sa valeur et déclenche « change », donc toute la logique
 // existante (sections affichées, résumé, validation, dataLayer) s'exécute comme avant.
 var TYPE_TILES = {
+    // « Je recycle » : tuiles seulement si aucune catégorie n'est déjà choisie par l'URL
+    je_recycle: { label: 'Je recycle', className: 'type-tiles--recycle', icons: {
+        destruction_archives: 'fa-box-archive', deee: 'fa-plug', dechets_bureau: 'fa-trash-can',
+        mobilier_bureau: 'fa-chair', debarrasser_local: 'fa-house', louer_benne: 'fa-dumpster',
+        dechets_chantiers: 'fa-helmet-safety', dechets_non_dangereux: 'fa-recycle' } },
     deee_domicile_select: { labelId: 'label_deee_domicile', icons: {
         informatiques_bureautiques_domicile: 'fa-laptop', cartouches_encres_toners_domicile: 'fa-print',
         accumulateurs_batteries_piles_domicile: 'fa-car-battery', electromenager_chaud_froid_domicile: 'fa-blender',
@@ -1050,6 +1057,8 @@ function buildTypeTiles(selectId) {
         group.appendChild(btn);
     });
     if (count <= 2) group.classList.add('type-tiles--2');
+    if (conf.label) group.setAttribute('aria-label', conf.label);
+    if (conf.className) group.classList.add(conf.className);
     select.insertAdjacentElement('afterend', group);
     select.style.display = 'none';
     select.setAttribute('aria-hidden', 'true');
