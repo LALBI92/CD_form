@@ -17,6 +17,7 @@
     <!-- Polices et icônes chargées sans bloquer le rendu (media=print puis bascule) -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="habillage.css?v=<?php echo filemtime(__DIR__ . '/habillage.css'); ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -33,6 +34,7 @@
     <header id="header">
         <div class="container">
             <img src="https://citydebarras.fr/wp-content/uploads/2025/01/new-logo-city-debarras.png" alt="City Débarras Logo" class="logo">
+            <div class="note-avis"><b aria-hidden="true">★★★★★</b><strong>5/5</strong><span>plus de 1 000 avis Google</span></div>
         </div>
     </header>
 
@@ -3415,7 +3417,7 @@
 
     <!-- Bouton Retour -->
     <button type="button" id="previous-step">
-        ⬅️ Retour
+        ← Retour
     </button>
 
 
@@ -3579,7 +3581,7 @@
 </div>
 
 <!-- Lien vers le fichier JS -->
-<script src="script.js"></script>
+<script src="script.js?v=<?php echo filemtime(__DIR__ . '/script.js'); ?>"></script>
 
 <script>
     function initAutocomplete() {
